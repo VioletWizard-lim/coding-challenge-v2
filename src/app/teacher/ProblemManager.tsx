@@ -213,8 +213,9 @@ export default function ProblemManager({
       )}
 
       <div className="scrollbar-none overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted">
+        {/* 휴대폰(좁은 화면)에서는 표 대신 문제마다 카드 하나로 */}
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="text-muted max-sm:hidden">
             <tr className="border-b border-line">
               <th className="py-2 pr-3 font-normal">번호</th>
               <th className="py-2 pr-3 font-normal">제목</th>
@@ -225,7 +226,7 @@ export default function ProblemManager({
               <th className="py-2 font-normal" />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-2">
             {list.map((p) => {
               const status = openStatus(p, nowDate);
               const isEditing = editing !== null && editing.id !== null && editing.id === p.id;
@@ -253,27 +254,27 @@ export default function ProblemManager({
                     tabIndex={isEditing ? undefined : 0}
                     aria-expanded={isEditing ? undefined : isViewing}
                     title={isEditing ? undefined : isViewing ? "누르면 접혀요" : "누르면 문제가 보여요"}
-                    className={`border-b border-line/60 ${isEditing || isViewing ? "bg-brand-soft/50" : "cursor-pointer hover:bg-page"}`}
+                    className={`border-b border-line/60 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:rounded-xl max-sm:border max-sm:border-line max-sm:p-3 ${isEditing || isViewing ? "bg-brand-soft/50" : "cursor-pointer hover:bg-page"}`}
                   >
-                    <td className="py-2 pr-3 font-mono whitespace-nowrap">
+                    <td className="py-2 pr-3 font-mono whitespace-nowrap max-sm:p-0">
                       <span className="mr-1 inline-block w-3 text-muted" aria-hidden>
                         {isEditing ? "" : isViewing ? "▾" : "▸"}
                       </span>
                       {p.number}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pr-3 max-sm:p-0 max-sm:font-bold">
                       {p.title === p.number ? <span className="text-muted">(제목 없음)</span> : p.title}
                     </td>
                     <td
-                      className="py-2 pr-3 whitespace-nowrap text-amber-500"
+                      className="py-2 pr-3 whitespace-nowrap text-amber-500 max-sm:p-0"
                       aria-label={p.difficulty ? `별 ${p.difficulty}개` : "난이도 없음"}
                     >
                       {p.difficulty ? "★".repeat(p.difficulty) : <span className="text-muted">–</span>}
                     </td>
-                    <td className="py-2 pr-3 text-xs">
+                    <td className={`py-2 pr-3 text-xs max-sm:w-full max-sm:p-0 ${p.lesson || p.anchor || p.standards?.length ? "" : "max-sm:hidden"}`}>
                       <LessonCell p={p} />
                     </td>
-                    <td className="py-2 pr-3 text-xs text-muted">
+                    <td className="py-2 pr-3 text-xs text-muted max-sm:p-0">
                       {[
                         p.description && "문제",
                         p.conditions && "조건",
@@ -284,12 +285,12 @@ export default function ProblemManager({
                         .filter(Boolean)
                         .join(" · ") || "–"}
                     </td>
-                    <td className="py-2 pr-3 whitespace-nowrap">
+                    <td className="py-2 pr-3 whitespace-nowrap max-sm:p-0">
                       {status.kind === "open" && <span className="text-green-700">● {status.text}</span>}
                       {status.kind === "scheduled" && <span className="text-amber-700">◷ {status.text}</span>}
                       {status.kind === "hidden" && <span className="text-muted">○ {status.text}</span>}
                     </td>
-                    <td className="py-2 text-right whitespace-nowrap">
+                    <td className="py-2 text-right whitespace-nowrap max-sm:ml-auto max-sm:p-0">
                       {tableReady && (
                         <button
                           type="button"
@@ -308,8 +309,8 @@ export default function ProblemManager({
                     </td>
                   </tr>
                   {isViewing && (
-                    <tr className="border-b border-line/60">
-                      <td colSpan={7} className="bg-page/60 p-4">
+                    <tr className="border-b border-line/60 max-sm:block">
+                      <td colSpan={7} className="bg-page/60 p-4 max-sm:block max-sm:p-2">
                         <div className="max-w-xl rounded-xl border border-line bg-white p-4">
                           <div className="mb-2 flex items-center gap-2">
                             <p className="text-xs text-muted">학생 화면에서 이렇게 보여요</p>
@@ -321,8 +322,8 @@ export default function ProblemManager({
                     </tr>
                   )}
                   {isEditing && (
-                    <tr>
-                      <td colSpan={7} className="py-2">
+                    <tr className="max-sm:block">
+                      <td colSpan={7} className="py-2 max-sm:block">
                         <ProblemForm
                           key={p.id ?? p.number}
                           problem={editing}
@@ -340,8 +341,8 @@ export default function ProblemManager({
                     </tr>
                   )}
                   {message && messageAt === p.number && !isEditing && (
-                    <tr>
-                      <td colSpan={7} className="pb-2">
+                    <tr className="max-sm:block">
+                      <td colSpan={7} className="pb-2 max-sm:block">
                         <Notice result={message} />
                       </td>
                     </tr>
@@ -364,7 +365,7 @@ function LessonCell({ p }: { p: Problem }) {
     p.level ?? "",
   ].filter(Boolean);
   const codes = p.standards ?? [];
-  if (!head.length && !codes.length && !p.anchor) return <span className="text-muted">–</span>;
+  if (!head.length && !codes.length && !p.anchor) return <span className="text-muted max-sm:hidden">–</span>;
   return (
     <div className="flex flex-col gap-0.5">
       <span className="whitespace-nowrap">

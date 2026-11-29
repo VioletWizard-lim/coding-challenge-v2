@@ -76,6 +76,7 @@ export default function TeacherAccounts({ teachers }: { teachers: TeacherRow[] }
           </p>
         ))}
 
+      <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="text-muted">
           <tr className="border-b border-line">
@@ -98,6 +99,7 @@ export default function TeacherAccounts({ teachers }: { teachers: TeacherRow[] }
           ))}
         </tbody>
       </table>
+      </div>
       {teachers.length === 0 && <p className="text-sm text-muted">교사 계정이 없어요.</p>}
     </section>
   );
