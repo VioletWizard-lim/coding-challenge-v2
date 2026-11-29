@@ -102,6 +102,7 @@ function SubjectRubric({
             바꾸기
           </button>
         </div>
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-muted">
             <tr className="border-b border-line">
@@ -120,6 +121,7 @@ function SubjectRubric({
             ))}
           </tbody>
         </table>
+        </div>
         {message && <p className={`text-sm ${message.ok ? "text-green-700" : "text-danger"}`}>{message.text}</p>}
       </div>
     );

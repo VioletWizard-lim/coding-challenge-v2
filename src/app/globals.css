@@ -18,6 +18,16 @@ body {
   color: var(--color-ink);
 }
 
+/*
+ * 표: 한국어가 한 글자씩 세로로 꺾이지 않게 낱말 단위로만 줄을 바꾼다 (좁은 휴대폰 화면).
+ * 표가 화면보다 넓으면 표를 감싼 상자(overflow-x-auto)를 옆으로 밀어 본다
+ */
+th,
+td {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 /* 스크롤은 되지만 막대는 보이지 않게 (마우스 휠·터치·드래그로 움직임) */
 @utility scrollbar-none {
   scrollbar-width: none;

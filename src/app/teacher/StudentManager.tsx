@@ -95,9 +95,10 @@ export default function StudentManager({ students }: { students: StudentRow[] })
           className="min-w-48 flex-1 rounded-lg border border-line px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
         />
       </div>
+      {/* 휴대폰(좁은 화면)에서는 표 대신 학생마다 카드 하나로 */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted">
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="text-muted max-sm:hidden">
             <tr className="border-b border-line">
               <th className="py-2 pr-3 font-normal">아이디</th>
               <th className="py-2 pr-3 font-normal">이름</th>
@@ -107,7 +108,7 @@ export default function StudentManager({ students }: { students: StudentRow[] })
               <th className="py-2 font-normal" />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-2">
             {shown.map((s) => (
               <StudentItem
                 key={s.id}
@@ -163,17 +164,27 @@ function StudentItem({
 }) {
   return (
     <>
-      <tr className="border-b border-line/60">
-        <td className="py-2 pr-3 font-mono">{s.id}</td>
-        <td className="py-2 pr-3">
+      <tr className="border-b border-line/60 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:rounded-xl max-sm:border max-sm:border-line max-sm:p-3">
+        <td className="py-2 pr-3 font-mono max-sm:p-0">{s.id}</td>
+        <td className="py-2 pr-3 max-sm:p-0 max-sm:font-bold">
           {s.name}
           {request && <span className="ml-1.5 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">삭제 요청됨</span>}
         </td>
-        <td className="py-2 pr-3">{classOf(s.grade, s.class)}</td>
-        <td className="py-2 pr-3">{classOf(s.programming_grade, s.programming_class)}</td>
-        <td className="py-2 pr-3 text-muted">{s.subjects}</td>
-        <td className="py-2 text-right">
-          <span className="flex justify-end gap-3 whitespace-nowrap">
+        <td className="py-2 pr-3 max-sm:p-0">
+          {classOf(s.grade, s.class)}
+          {classOf(s.grade, s.class) && <span className="sm:hidden">반</span>}
+        </td>
+        <td className="py-2 pr-3 max-sm:p-0 max-sm:text-muted">
+          {classOf(s.programming_grade, s.programming_class) && <span className="sm:hidden">프로그래밍 </span>}
+          {classOf(s.programming_grade, s.programming_class)}
+          {classOf(s.programming_grade, s.programming_class) && <span className="sm:hidden">반</span>}
+        </td>
+        <td className="py-2 pr-3 text-muted max-sm:w-full max-sm:p-0">
+          <span className="sm:hidden">과목: </span>
+          {s.subjects}
+        </td>
+        <td className="py-2 text-right max-sm:w-full max-sm:p-0 max-sm:pt-1 max-sm:text-left">
+          <span className="flex justify-end gap-3 whitespace-nowrap max-sm:justify-start">
             <button type="button" onClick={() => onOpen("reset")} className="text-brand hover:underline">
               {open === "reset" ? "닫기" : "비밀번호 초기화"}
             </button>
@@ -186,8 +197,8 @@ function StudentItem({
         </td>
       </tr>
       {open && (
-        <tr className="border-b border-line/60 bg-brand-soft/50">
-          <td colSpan={6} className="p-3">
+        <tr className="border-b border-line/60 bg-brand-soft/50 max-sm:block max-sm:rounded-xl">
+          <td colSpan={6} className="p-3 max-sm:block">
             {open === "reset" ? (
               <ResetForm studentId={s.id} name={s.name} />
             ) : (
