@@ -21,6 +21,10 @@ export default function ClassStats({ subjects }: { subjects: string[] }) {
   const [cls, setCls] = useState("");
   const [view, setView] = useState<View>("score");
   const [anon, setAnon] = useState(false);
+  // 학생 코드·설명 내려받기
+  const [codeProblem, setCodeProblem] = useState("");
+  const [codeAll, setCodeAll] = useState(false);
+  const [codeAnon, setCodeAnon] = useState(false);
   const [data, setData] = useState<{ years: number[]; year: number; rows: StatRow[]; problemOrder: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -168,6 +172,64 @@ export default function ClassStats({ subjects }: { subjects: string[] }) {
             <a href={exportUrl("raw")} className="rounded-lg border border-brand bg-white px-3 py-1.5 font-bold text-brand hover:bg-brand-soft">
               📦 이벤트 원본 로그 CSV (용량이 커요)
             </a>
+          </div>
+        </div>
+      )}
+
+      {data && rows.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-lg bg-page p-3 text-sm">
+          <p className="font-bold">🧑‍💻 학생 코드·설명 내려받기</p>
+          <p className="text-xs leading-5 text-muted">
+            {subject} · {data.year}년 · {picked ? `${picked}반` : "모든 반"}. 학생이 쓴 <b>코드와 코드 설명을 그대로</b> 받아요. zip은 문제마다 폴더에
+            학생별 <code>.py</code>(바로 실행할 수 있음)와 <code>_설명.txt</code>, CSV는 한 줄에 학생·문제 하나예요(엑셀에서 수식이 실행되지 않게
+            =, +, -, @로 시작하는 글 앞에만 &apos;를 붙여요).
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <select value={codeProblem} onChange={(e) => setCodeProblem(e.target.value)} aria-label="코드 내려받을 문제" className={inputClass}>
+              <option value="">모든 문제</option>
+              {data.problemOrder.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={codeAll} onChange={(e) => setCodeAll(e.target.checked)} />
+              다시 낸 것까지 모두 (아니면 학생마다 가장 최근 제출만)
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={codeAnon} onChange={(e) => setCodeAnon(e.target.checked)} />
+              학번·이름 대신 익명 ID(R…)로
+            </label>
+          </div>
+          {codeAnon && (
+            <p className="text-xs text-amber-800">
+              익명 ID는 연구용 지표 CSV와 같아요. 파일 이름·칸에서만 학번·이름을 빼요. 학생이 코드 주석이나 설명에 직접 쓴 이름은 그대로 남으니 확인해 주세요.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["zip", "⬇️ 코드 파일(.py)·설명 zip"],
+                ["csv", "⬇️ 코드·설명 CSV"],
+              ] as const
+            ).map(([format, text]) => (
+              <a
+                key={format}
+                href={`/api/teacher/code-export?${new URLSearchParams({
+                  subject,
+                  year: String(data.year),
+                  cls: picked,
+                  problem: codeProblem,
+                  all: codeAll ? "1" : "0",
+                  anon: codeAnon ? "1" : "0",
+                  format,
+                })}`}
+                className="rounded-lg border border-brand bg-white px-3 py-1.5 font-bold text-brand hover:bg-brand-soft"
+              >
+                {text}
+              </a>
+            ))}
           </div>
         </div>
       )}

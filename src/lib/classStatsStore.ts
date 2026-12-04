@@ -5,6 +5,7 @@ import { classOf } from "./classes";
 import { summaryDataOf } from "./submissionSummary";
 import { EMPTY_SUMMARY, summariesFor } from "./submissionSummaryStore";
 import { hasUserIdColumn } from "./submissions";
+import type { CodeRow } from "./codeExport";
 
 type Row = {
   id: number;
@@ -86,4 +87,45 @@ export async function loadStatRows(subject: string, year: number, withLogs = fal
     };
   });
   return { rows, logs };
+}
+
+/**
+ * 코드·설명 내려받기용: 이 과목·연도의 제출에서 코드와 설명 원문까지 (무거우므로 200줄씩 나눠 받는다).
+ * 학생은 반별 현황과 같은 규칙으로 가린다 (user_id, 없으면 이름이 하나뿐인 학생의 아이디, 그것도 없으면 이름)
+ */
+export async function loadCodeRows(subject: string, year: number): Promise<(CodeRow & { cls: string })[]> {
+  const withUserId = await hasUserIdColumn();
+  type CRow = { id: number; submitted_at: string; name: string; grade: number | string | null; class: number | string | null; problem: string; code: string | null; description: string | null; user_id?: string | null };
+  const [subs, users] = await Promise.all([
+    fetchAll<CRow>(
+      () =>
+        db()
+          .from("submissions")
+          .select(`id, submitted_at, name, grade, class, problem, code, description${withUserId ? ", user_id" : ""}`)
+          .eq("subject", subject)
+          .eq("year", year)
+          .order("id") as unknown as RangeQuery<CRow>,
+      200,
+    ),
+    fetchAll<{ id: string; name: string }>(
+      () => db().from("users").select("id, name").eq("role", "student").order("id") as unknown as RangeQuery<{ id: string; name: string }>,
+    ),
+  ]);
+  const byName = new Map<string, string[]>();
+  for (const u of users) byName.set(u.name, [...(byName.get(u.name) ?? []), String(u.id)]);
+  return subs.map((r) => {
+    const named = byName.get(r.name);
+    const studentId = r.user_id ?? (named?.length === 1 ? named[0] : "");
+    return {
+      id: Number(r.id),
+      key: studentId || `이름:${r.name}`,
+      studentId,
+      name: r.name,
+      cls: classOf(r.grade, r.class),
+      problem: r.problem,
+      submittedAt: r.submitted_at,
+      code: r.code ?? "",
+      description: r.description ?? "",
+    };
+  });
 }

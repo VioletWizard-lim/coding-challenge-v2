@@ -445,11 +445,41 @@ function GradingCard({
         ) : (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">미채점</span>
         )}
+        {/* 이 제출의 코드·설명을 그대로 파일로 */}
+        <span className="ml-auto flex gap-1">
+          {(
+            [
+              [".py", "py", row.code, "text/x-python"],
+              ["설명", "_설명.txt", row.description, "text/plain"],
+            ] as const
+          ).map(([label, ext, text, type]) => (
+            <button
+              key={label}
+              type="button"
+              title={label === ".py" ? "코드를 그대로 .py 파일로" : "코드 설명을 그대로 .txt 파일로"}
+              onClick={() => {
+                const who = [row.userId && row.userId !== row.name ? row.userId : "", row.name].filter(Boolean).join("_");
+                const name = `${row.problem}_${who}`.replace(/[\\/:*?"<>|]/g, "_") + (ext === "py" ? ".py" : ext);
+                const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              }}
+              className="rounded-lg border border-line px-2 py-1 text-xs text-muted hover:bg-page hover:text-ink"
+            >
+              ⬇ {label}
+            </button>
+          ))}
+        </span>
         <button
           type="button"
           onClick={() => setShowReplay(!showReplay)}
           aria-expanded={showReplay}
-          className="ml-auto rounded-lg border border-brand px-3 py-1 text-sm font-bold text-brand hover:bg-brand-soft"
+          className="rounded-lg border border-brand px-3 py-1 text-sm font-bold text-brand hover:bg-brand-soft"
         >
           {showReplay ? "과정 닫기" : "▶ 과정 보기"}
         </button>
