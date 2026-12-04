@@ -2,10 +2,17 @@
  * 학습지 업로드(AI)용 워드 양식을 만든다: public/worksheet-template.docx
  * AI 학습지 읽기 지침(src/lib/ai.ts WORKSHEET_SYSTEM)이 기대하는 표 양식과 같게:
  *   제목 줄("2-1 문제 이름"), 난이도(★), 문제, 조건(번호 목록), 예시 입력·출력, 문제 목표, 도전 과제(경험자용)
- * 다시 만들기: node scripts/make-worksheet-template.cjs
+ * 다시 만들기: node scripts/make-worksheet-template.mjs (docx 꾸러미 필요)
  */
-const fs = require("node:fs");
-const path = require("node:path");
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+// docx 꾸러미가 필요하다 (프로젝트 의존성에는 없음: 양식을 다시 만들 때만 npm i -D docx 또는 전역 설치)
+const require = createRequire(import.meta.url);
+const docx = require("docx");
+
 const {
   AlignmentType,
   BorderStyle,
@@ -19,7 +26,8 @@ const {
   TableRow,
   TextRun,
   WidthType,
-} = require("docx");
+} = docx;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const FONT = "맑은 고딕";
 const CODE_FONT = "Consolas";
