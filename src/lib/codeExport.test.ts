@@ -37,3 +37,27 @@ describe("코드·설명 내려받기", () => {
     expect(kstStamp("2026-12-31T15:00:00Z")).toBe("2027-01-01_0000");
   });
 });
+
+describe("엑셀: 학생마다 시트", async () => {
+  const { codeSheets } = await import("./codeExport");
+  const { sheetNames, xlsxEntries } = await import("./xlsx");
+  it("목록 시트 + 학생마다 시트, 코드·설명 그대로", () => {
+    const sheets = codeSheets(
+      [row({ id: 1, problem: "1-2" }), row({ id: 2, problem: "1-1", code: "=1+1\n" }), row({ id: 3, key: "20302", studentId: "20302", name: "김영희" })],
+      { all: false, classOf: () => "2-3" },
+    );
+    expect(sheets.map((s) => s.name)).toEqual(["목록", "20301 홍길동", "20302 김영희"]);
+    expect(sheets[0].rows[1]).toEqual(["20301 홍길동", "2-3", 2, "1-1, 1-2"]);
+    expect(sheets[1].rows.slice(1).map((r) => [r[0], r[2], r[3]])).toEqual([
+      ["1-1", "=1+1\n", "설명"],
+      ["1-2", "print(1)\n", "설명"],
+    ]);
+  });
+  it("시트 이름 규칙과 XML", () => {
+    expect(sheetNames(["a/b", "목록", "목록", "x".repeat(40)])).toEqual(["a_b", "목록", "목록(2)", "x".repeat(31)]);
+    const entries = xlsxEntries([{ name: "시트", rows: [["코드"], ["<a> & \"b\"\u0001"]] }]);
+    const sheet = new TextDecoder().decode([...(entries.find((e) => e.name === "xl/worksheets/sheet1.xml")!.data as Uint8Array[])][0]);
+    expect(sheet).toContain("&lt;a&gt; &amp; &quot;b&quot;</t>");
+    expect(sheet).toContain('t="inlineStr"'); // 수식으로 실행되지 않음
+  });
+});

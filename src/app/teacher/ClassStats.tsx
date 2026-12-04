@@ -181,8 +181,8 @@ export default function ClassStats({ subjects }: { subjects: string[] }) {
           <p className="font-bold">🧑‍💻 학생 코드·설명 내려받기</p>
           <p className="text-xs leading-5 text-muted">
             {subject} · {data.year}년 · {picked ? `${picked}반` : "모든 반"}. 학생이 쓴 <b>코드와 코드 설명을 그대로</b> 받아요. zip은 문제마다 폴더에
-            학생별 <code>.py</code>(바로 실행할 수 있음)와 <code>_설명.txt</code>, CSV는 한 줄에 학생·문제 하나예요(엑셀에서 수식이 실행되지 않게
-            =, +, -, @로 시작하는 글 앞에만 &apos;를 붙여요).
+            학생별 <code>.py</code>(바로 실행할 수 있음)와 <code>_설명.txt</code>, 엑셀은 맨 앞 &lsquo;목록&rsquo; 시트와 학생마다 시트 하나(학생이 많으면 반을
+            골라 받기를 권해요), CSV는 한 줄에 학생·문제 하나예요(엑셀에서 수식이 실행되지 않게 =, +, -, @로 시작하는 글 앞에만 &apos;를 붙여요).
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <select value={codeProblem} onChange={(e) => setCodeProblem(e.target.value)} aria-label="코드 내려받을 문제" className={inputClass}>
@@ -211,6 +211,7 @@ export default function ClassStats({ subjects }: { subjects: string[] }) {
             {(
               [
                 ["zip", "⬇️ 코드 파일(.py)·설명 zip"],
+                ["xlsx", "⬇️ 엑셀 (학생마다 시트)"],
                 ["csv", "⬇️ 코드·설명 CSV"],
               ] as const
             ).map(([format, text]) => (
