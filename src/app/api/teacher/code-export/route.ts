@@ -1,6 +1,7 @@
 import { toCsv } from "@/lib/classStats";
 import { loadCodeRows } from "@/lib/classStatsStore";
-import { codeCsvRows, codeFiles } from "@/lib/codeExport";
+import { codeCsvRows, codeFiles, codeSheets } from "@/lib/codeExport";
+import { xlsxEntries } from "@/lib/xlsx";
 import { LOAD_TEST_PREFIX } from "@/lib/loadTest";
 import { SUBJECTS } from "@/lib/problems";
 import { researchId } from "@/lib/researchStore";
@@ -13,6 +14,7 @@ export const maxDuration = 120;
  * 학생 코드·설명 내려받기 (교사만). 코드와 설명은 학생이 쓴 그대로.
  * ?subject&year&cls(반, 빈칸이면 전체)&problem(빈칸이면 전체)&all=1(다시 낸 것까지 모두)&anon=1(학번·이름 대신 연구용 익명 ID)
  * &format=zip: 문제 폴더마다 학생별 .py(코드)와 _설명.txt / format=csv: 한 줄에 학생·문제 하나
+ * / format=xlsx: 엑셀, 맨 앞 "목록" 시트 + 학생마다 시트 하나
  */
 export async function GET(request: Request) {
   const session = await getSession();
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
   const problem = q.get("problem") ?? "";
   const all = q.get("all") === "1";
   const anonOn = q.get("anon") === "1";
-  const format = q.get("format") === "csv" ? "csv" : "zip";
+  const format = q.get("format") === "csv" ? "csv" : q.get("format") === "xlsx" ? "xlsx" : "zip";
   if (!(subject in SUBJECTS) || !Number.isInteger(year)) return new Response("과목·연도를 고르세요.", { status: 400 });
 
   try {
@@ -47,6 +49,16 @@ export async function GET(request: Request) {
         headers: {
           "content-type": "text/csv; charset=utf-8",
           "content-disposition": `attachment; filename="${ascii}.csv"; filename*=UTF-8''${encodeURIComponent(label)}.csv`,
+          "cache-control": "no-store",
+        },
+      });
+    }
+    if (format === "xlsx") {
+      const sheets = codeSheets(rows, { all, anon, classOf: (r) => (r as (typeof rows)[number]).cls });
+      return new Response(zipStream(xlsxEntries(sheets)), {
+        headers: {
+          "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "content-disposition": `attachment; filename="${ascii}.xlsx"; filename*=UTF-8''${encodeURIComponent(label)}.xlsx`,
           "cache-control": "no-store",
         },
       });
