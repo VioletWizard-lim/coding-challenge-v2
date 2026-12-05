@@ -91,6 +91,13 @@ export function runStudentCode(py: Pyodide, code: string, askUser: (prompt: stri
   );
 }
 
+/** Pyodide 내부 줄은 빼고 학생 코드(<exec>) 부분부터 오류를 보여 준다. */
+export function friendlyTraceback(err: unknown) {
+  const lines = String((err as Error)?.message ?? err).trim().split("\n");
+  const start = lines.findIndex((line) => line.includes('File "<exec>"'));
+  return (start >= 0 ? lines.slice(start) : lines.slice(-4)).join("\n");
+}
+
 let loading: Promise<Pyodide> | null = null;
 
 function loadScript(src: string) {
