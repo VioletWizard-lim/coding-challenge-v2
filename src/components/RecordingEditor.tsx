@@ -28,7 +28,7 @@ import { STUCK_RULES } from "@/lib/stuckRules";
 import ReplayModal from "./ReplayModal";
 import { livePayload, type LivePayload } from "@/lib/liveStatus";
 import { OPEN_EVENT } from "@/lib/replay";
-import { INPUT_CANCELLED, loadPython, RUN_LIMIT_SECONDS, runStudentCode, TIME_LIMIT_ERROR } from "@/lib/pyodide";
+import { friendlyTraceback, INPUT_CANCELLED, loadPython, RUN_LIMIT_SECONDS, runStudentCode, TIME_LIMIT_ERROR } from "@/lib/pyodide";
 
 type Props = {
   /** localStorage 키 (code_rec:{학번}_{과목}_{문제}) */
@@ -83,12 +83,6 @@ function loadRecording(key: string, initialCode: string): Recording {
   return { init: initialCode, log: [], code: initialCode };
 }
 
-/** Pyodide 내부 줄은 빼고 학생 코드(<exec>) 부분부터 오류를 보여 준다. */
-function friendlyTraceback(err: unknown) {
-  const lines = String((err as Error)?.message ?? err).trim().split("\n");
-  const start = lines.findIndex((line) => line.includes('File "<exec>"'));
-  return (start >= 0 ? lines.slice(start) : lines.slice(-4)).join("\n");
-}
 
 /**
  * 작성 과정을 기록하는 편집기. 모든 편집·창 이탈·실행을 v1과 같은 edit_log 형식으로

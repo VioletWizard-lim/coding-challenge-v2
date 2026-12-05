@@ -56,6 +56,33 @@ async function myStuckPoints(profile: Owner, subjects: string[]): Promise<StuckP
   return stuckPoints(recent.map((r) => ({ ...r, title: titles.get(`${r.subject}_${r.problem}`) ?? "" })));
 }
 
+export type GrammarHintsResult = { ok: true; errors: { kind: string; count: number; label: string }[] } | { ok: false; error: string };
+
+/**
+ * 📘 문법 노트의 "내 기록에서 자주 막힌 개념": 최근 작성 기록에서 두 번 넘게 난 오류 종류와 횟수 (연습 모드의 막힌 곳과 같은 계산).
+ * 코드·문제는 돌려주지 않는다
+ */
+export async function loadGrammarHints(): Promise<GrammarHintsResult> {
+  const session = await getSession();
+  if (!session || session.role !== "student") return { ok: false, error: "다시 로그인하세요." };
+  try {
+    const profile = await getUserProfile(session.id);
+    if (!profile) return { ok: false, error: "다시 로그인하세요." };
+    const points = await myStuckPoints(profile, allowedSubjects(profile.subjects));
+    const byKind = new Map<string, number>();
+    for (const p of points) {
+      if (p.kind !== "error") continue;
+      const kind = p.id.split(":").pop() ?? "";
+      const n = Number(p.label.match(/(\d+)번/)?.[1] ?? 0);
+      byKind.set(kind, (byKind.get(kind) ?? 0) + n);
+    }
+    return { ok: true, errors: [...byKind].map(([kind, count]) => ({ kind, count, label: `${kind} ${count}번` })) };
+  } catch (err) {
+    console.error("문법 노트 추천 오류:", err);
+    return { ok: false, error: "내 기록을 불러오지 못했어요." };
+  }
+}
+
 /** 연습 탭 처음: 과목별 설정, 내가 막혔던 곳, 내 연습 문제, 오늘 남은 만들기 횟수 */
 export async function loadPracticeHome(): Promise<PracticeHome> {
   const session = await getSession();

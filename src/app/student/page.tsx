@@ -12,6 +12,7 @@ import HomeTab from "./HomeTab";
 import JourneyTab from "./JourneyTab";
 import MySubmissions from "./MySubmissions";
 import PracticeTab from "./PracticeTab";
+import GrammarNotes from "./GrammarNotes";
 import ReflectionTab from "./ReflectionTab";
 import SideTabs from "@/components/SideTabs";
 import Workspace from "./Workspace";
@@ -114,6 +115,16 @@ async function StudentHome() {
                   <AchievementsTab userId={profile.id} owner={profile} problems={problems} />
                 </div>
               </Suspense>
+            ),
+          },
+          {
+            // 자습: 필요할 때 스스로 들어와 보는 기초 문법 (수업 흐름과 따로, 메뉴 맨 아래)
+            id: "grammar",
+            label: "📘 자습: 문법 노트",
+            content: (
+              <div className="mx-auto max-w-4xl">
+                <GrammarNotes />
+              </div>
             ),
           },
         ]}

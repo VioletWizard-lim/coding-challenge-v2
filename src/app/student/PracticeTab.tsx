@@ -83,6 +83,13 @@ export default function PracticeTab({ userId }: { userId: string }) {
   );
 }
 
+/**
+ * 📘 문법 노트의 "이 개념으로 연습 문제 풀기": 개념 이름을 이 창(sessionStorage)에 적고 신호를 보낸다.
+ * 연습 탭이 이미 열려 있으면 신호로, 처음 열리는 중이면 적어 둔 것을 읽어 그 개념을 골라 둔다
+ */
+export const PRACTICE_CONCEPT_EVENT = "practice-concept";
+export const PRACTICE_CONCEPT_KEY = "practice_pick_concept";
+
 function PracticePanel({ userId }: { userId: string }) {
   const [home, setHome] = useState<Home | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -145,6 +152,22 @@ function PracticePanel({ userId }: { userId: string }) {
   useEffect(() => {
     if (subject) writeSession(SUBJECT_KEY, subject);
   }, [subject]);
+
+  // 문법 노트에서 개념을 골라 왔으면: AI에게 만들기 칸을 열고 그 개념만 골라 둔다
+  useEffect(() => {
+    const pick = () => {
+      const concept = readSession<string>(PRACTICE_CONCEPT_KEY);
+      if (!concept) return;
+      writeSession(PRACTICE_CONCEPT_KEY, null);
+      choosePart("ai");
+      setConcepts([concept]);
+      setMessage(`📘 문법 노트에서 '${concept}'을(를) 골라 왔어요. 아래에서 난이도를 고르고 만들어 보세요.`);
+    };
+    pick(); // 탭이 처음 열리는 중이면 적어 둔 것을 읽는다
+    window.addEventListener(PRACTICE_CONCEPT_EVENT, pick);
+    return () => window.removeEventListener(PRACTICE_CONCEPT_EVENT, pick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 한 번 등록
+  }, []);
 
   if (error) return <p className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900">{error}</p>;
   if (!home) return <p className="text-muted">불러오는 중…</p>;
